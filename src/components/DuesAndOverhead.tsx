@@ -26,6 +26,7 @@ export function DuesAndOverhead({ audit }: { audit: AuditResult }) {
   const [scanning, setScanning] = useState(false);
   const [connected, setConnected] = useState(false);
   const [sandbox, setSandbox] = useState(false);
+  const [scanNote, setScanNote] = useState<string | null>(null);
 
   // Dues from the statement: EMIs + loans (recurring, must-pay, not waste).
   const statementDues: Due[] = audit.items
@@ -55,7 +56,11 @@ export function DuesAndOverhead({ audit }: { audit: AuditResult }) {
         reminder("Email scan", 0);
         return;
       }
-      const d = await res.json();
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setScanNote(d.error || "Couldn't scan emails right now. Try again later.");
+        return;
+      }
       setEmailDues((d.dues ?? []).map((x: Due) => ({ ...x, source: "email" })));
       setEmailOverhead((d.overhead ?? []).map((x: Overhead) => ({ ...x, source: "email" })));
       setConnected(true);
@@ -75,6 +80,7 @@ export function DuesAndOverhead({ audit }: { audit: AuditResult }) {
           </p>
           <ScanButton onClick={scanEmail} scanning={scanning} />
         </div>
+        {scanNote && <p className="mt-2 text-[11px] text-[#8a877f]">{scanNote}</p>}
       </section>
     );
   }
@@ -145,6 +151,7 @@ export function DuesAndOverhead({ audit }: { audit: AuditResult }) {
             <p className="card p-4 text-sm text-[#9a978f]">Nothing unaccounted found.</p>
           )}
         </div>
+        {scanNote && <p className="mt-2 text-[11px] text-[#8a877f]">{scanNote}</p>}
         {connected && sandbox && (
           <p className="mt-2 text-[11px] text-[#75736c]">
             Sandbox email data shown. Connect Google OAuth (Gmail) to scan your real billing inbox.

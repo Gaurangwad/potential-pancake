@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Smartphone, ShieldCheck, ArrowRight, Loader2, KeyRound } from "lucide-react";
-import { DEMO_PHONE } from "@/lib/constants";
+import { DEMO_PHONE, DEMO_ENABLED } from "@/lib/constants";
 
 type Step = "phone" | "otp";
 
@@ -49,6 +49,8 @@ export function AuthModal({
       setDevCode(d.devCode ?? null);
       setDemo(!!d.demo);
       setStep("otp");
+    } catch {
+      setError("We couldn't reach the server. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -70,6 +72,8 @@ export function AuthModal({
       }
       reset();
       onAuthed();
+    } catch {
+      setError("We couldn't reach the server. Check your connection and try again.");
     } finally {
       setBusy(false);
     }
@@ -134,6 +138,7 @@ export function AuthModal({
                 >
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Send code <ArrowRight className="h-4 w-4" strokeWidth={2.2} /></>}
                 </button>
+                {DEMO_ENABLED && (
                 <p className="mt-3 rounded-lg border border-ivy/20 bg-ivy/[0.05] px-3 py-2 text-[11px] text-[#9a978f]">
                   Testing? Use the free demo number{" "}
                   <button
@@ -144,6 +149,7 @@ export function AuthModal({
                   </button>{" "}
                   — full premium, no payment.
                 </p>
+                )}
               </>
             ) : (
               <>

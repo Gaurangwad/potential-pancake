@@ -3,18 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --background: #0b0c0a;
+  --background: #070d0a;
   --foreground: #ece9e1;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--background);
 }
 
 body {
+  min-height: 100dvh;
   background:
-    radial-gradient(120% 80% at 50% -10%, #15170f 0%, #0b0c0a 55%) fixed,
-    #0b0c0a;
+    radial-gradient(120% 80% at 50% -10%, #0f2018 0%, var(--background) 55%) fixed,
+    var(--background);
   color: var(--foreground);
   font-feature-settings: "ss01", "cv01";
   -webkit-font-smoothing: antialiased;

@@ -22,9 +22,25 @@ export interface RazorpayOrder {
   id: string;
   amount: number; // paise
   currency: string;
+  receipt?: string;
+  status?: "created" | "attempted" | "paid";
 }
 
-export async function createOrder(amountInr: number, receipt: string): Promise<RazorpayOrder> {
+function authHeader(): string {
+  return "Basic " + Buffer.from(`${process.env.RAZORPAY_KEY_ID}:${process.env.RAZORPAY_KEY_SECRET}`).toString("base64");
+}
+
+/** Look up an order server-side (amount, receipt, status) to bind a payment to a user + plan. */
+export async function fetchOrder(orderId: string): Promise<RazorpayOrder> {
+  if (!/^order_[A-Za-z0-9]+$/.test(orderId)) throw new Error("bad order id");
+  const res = await fetch(`https://api.razorpay.com/v1/orders/${orderId}`, {
+    headers: { Authorization: authHeader() },
+  });
+  if (!res.ok) throw new Error(`Razorpay order lookup failed: ${res.status}`);
+  return (await res.json()) as RazorpayOrder;
+}
+
+export async function createOrder(amountInr: number, receipt: string, plan?: string): Promise<RazorpayOrder> {
   const keyId = process.env.RAZORPAY_KEY_ID!;
   const keySecret = process.env.RAZORPAY_KEY_SECRET!;
   const auth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
@@ -36,7 +52,7 @@ export async function createOrder(amountInr: number, receipt: string): Promise<R
       amount: amountInr * 100,
       currency: "INR",
       receipt,
-      notes: { product: "ooze-premium" },
+      notes: { product: "ooze-premium", phone: receipt, plan: plan ?? "" },
     }),
   });
   if (!res.ok) {

@@ -7,16 +7,17 @@ const config: Config = {
       colors: {
         // Near-black editorial canvas
         ink: {
-          DEFAULT: "#0b0c0a",
+          DEFAULT: "#070d0a",
           soft: "#121311",
           card: "#16181500",
         },
         paper: "#0e100d",
         // Ivy green accent — used sparingly
+        // Brand mint — shared with the landing page (--accent: #69e6ab)
         ivy: {
-          DEFAULT: "#9DB380",
-          soft: "#b6c7a0",
-          dim: "#6f8159",
+          DEFAULT: "#69e6ab",
+          soft: "#9af0c6",
+          dim: "#3fae7c",
         },
         // Leak / waste framing
         leak: {
@@ -25,7 +26,10 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "serif"],
+        // Same display face as the landing page, self-hosted via @fontsource
+        // (its CSS includes the latin-ext range, so ₹ renders in-font).
+        display: ['"Space Grotesk Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono Variable"', "ui-monospace", "SFMono-Regular", "monospace"],
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       fontVariantNumeric: {

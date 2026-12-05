@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 
 // Subscription Health Score — one gamified number that improves as waste is cut.
 function tone(score: number): { ring: string; text: string; label: string } {
-  if (score >= 75) return { ring: "#9DB380", text: "text-ivy", label: "Healthy" };
+  if (score >= 75) return { ring: "#69e6ab", text: "text-ivy", label: "Healthy" };
   if (score >= 50) return { ring: "#d9b36a", text: "text-leak-warn", label: "Leaky" };
   return { ring: "#d98a6a", text: "text-leak", label: "Bleeding" };
 }

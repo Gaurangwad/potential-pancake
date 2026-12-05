@@ -10,6 +10,13 @@ export const APP_TAGLINE = "Find the money oozing out of your accounts.";
 export const DEMO_PHONE = "9800000000";
 export const DEMO_OTP = "9800";
 
+/**
+ * The demo account (free premium, fixed OTP) is a testing backdoor, so it is
+ * OFF in production unless NEXT_PUBLIC_ENABLE_DEMO=true is set deliberately.
+ */
+export const DEMO_ENABLED =
+  process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_ENABLE_DEMO === "true";
+
 /** Premium pricing (INR). Razorpay works in paise. */
 export const PRICING = {
   monthly: { id: "monthly", label: "Monthly", amount: 179, sub: "cancel anytime" },
@@ -26,9 +33,10 @@ export const SESSION_TTL_DAYS = 30;
 export function normalisePhone(raw: string): string | null {
   const digits = (raw || "").replace(/\D/g, "");
   const ten = digits.length > 10 ? digits.slice(-10) : digits;
-  return /^[6-9]\d{9}$/.test(ten) ? ten : DEMO_PHONE === ten ? ten : null;
+  if (/^[6-9]\d{9}$/.test(ten)) return ten;
+  return DEMO_ENABLED && DEMO_PHONE === ten ? ten : null;
 }
 
 export function isDemoPhone(phone: string): boolean {
-  return phone === DEMO_PHONE;
+  return DEMO_ENABLED && phone === DEMO_PHONE;
 }

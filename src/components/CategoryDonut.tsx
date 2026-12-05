@@ -5,7 +5,7 @@ import type { RecurringItem, Category } from "@/lib/types";
 import { inr } from "@/lib/format";
 
 const COLORS: Record<Category, string> = {
-  subscription: "#9DB380",
+  subscription: "#69e6ab",
   utility: "#6f8159",
   emi: "#d9b36a",
   investment: "#7fa7c9",

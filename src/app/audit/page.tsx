@@ -35,8 +35,19 @@ export default function AuditPage() {
 
     const startedAt = Date.now();
     try {
+      const total = (s.files ?? []).reduce((n, f) => n + f.size, 0);
+      if (total > 4 * 1024 * 1024) {
+        setErrorMessage("Those files add up to more than 4 MB. Upload fewer statements at once, or use a CSV export.");
+        setStage("upload");
+        return;
+      }
       const res = await fetch("/api/audit", { method: "POST", body: form });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({
+        error:
+          res.status === 413
+            ? "That upload is too large. Keep it under 4 MB in total."
+            : "Something went wrong reading that statement. Please try again.",
+      }));
       if (!res.ok) {
         setErrorCode(data.code);
         setErrorMessage(data.error || "Something went wrong. Try again.");

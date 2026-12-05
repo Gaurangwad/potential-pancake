@@ -30,14 +30,14 @@ export function SavingsChart({
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" preserveAspectRatio="none">
         <defs>
           <linearGradient id="oozeFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#9DB380" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="#9DB380" stopOpacity="0" />
+            <stop offset="0%" stopColor="#69e6ab" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="#69e6ab" stopOpacity="0" />
           </linearGradient>
         </defs>
         <polygon points={area} fill="url(#oozeFill)" />
-        <polyline points={line} fill="none" stroke="#9DB380" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+        <polyline points={line} fill="none" stroke="#69e6ab" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {points.map((p, i) => (
-          <circle key={i} cx={x(i)} cy={y(p.saving)} r="2.5" fill="#9DB380" />
+          <circle key={i} cx={x(i)} cy={y(p.saving)} r="2.5" fill="#69e6ab" />
         ))}
       </svg>
       <div className="mt-1 flex justify-between px-1 font-mono text-[10px] text-[#75736c]">

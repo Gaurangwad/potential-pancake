@@ -45,7 +45,7 @@ export function Reveal({ audit, onContinue }: { audit: AuditResult; onContinue: 
         className="mt-6 rounded-2xl border border-leak/25 bg-leak/[0.07] px-6 py-5"
       >
         <p className="text-lg text-[#e7e3da]">
-          <span className="font-display text-2xl font-600 text-leak tnum">{inr(forgotten)}</span> of that
+          <span className="mr-1.5 font-display text-2xl font-600 text-leak tnum">{inr(forgotten)}</span>of that
           you&apos;ve probably <span className="text-leak">forgotten about</span>.
         </p>
         <p className="mt-1.5 text-sm text-[#9a978f]">

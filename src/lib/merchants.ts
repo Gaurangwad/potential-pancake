@@ -233,7 +233,7 @@ export function is80C(narration: string): boolean {
  */
 export function prettyFallback(raw: string): string {
   const cleaned = raw
-    .replace(/\b(upi|ach|nach|imps|neft|mandate|autopay|si|p2m|p2a)\b/gi, " ")
+    .replace(/\b(upi|ach|nach|enach|ecs|imps|neft|mandate|autopay|si|p2m|p2a|emi|pos|intl)\b/gi, " ")
     .replace(/\b[a-z]{2,5}\d{4,}\b/gi, " ") // ref ids
     .replace(/\b\d{6,}\b/g, " ") // long numbers
     .replace(/[\/@.\-_*|]+/g, " ")
@@ -245,7 +245,14 @@ export function prettyFallback(raw: string): string {
   const candidate = parts.slice(0, 3).join(" ") || cleaned || raw;
   return candidate
     .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\b\w+/g, (w) => (ACRONYMS.has(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1)))
     .slice(0, 40)
     .trim();
 }
+
+// Brand/finance acronyms that should stay upper-case in merchant names
+// ("HDFC MF SIP", not "Hdfc Mf Sip").
+const ACRONYMS = new Set([
+  "hdfc", "icici", "sbi", "lic", "idfc", "hsbc", "rbl", "pnb", "au",
+  "mf", "sip", "elss", "ppf", "nps", "emi", "toi", "dth", "bsnl", "ott", "usd", "inr",
+]);

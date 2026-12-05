@@ -44,19 +44,26 @@ paywall placement**, built to be ship-able on its own.
 - **Audit dashboard**: full breakdown (nothing walled), Subscription Health Score,
   endowed-progress cleanup bar, protected-items section.
 - **Paywall**: appears when you tap a tracking/reminder *action*, price anchored
-  to *your own* detected waste (₹99/mo · ₹799/yr · ₹49 one-time). Razorpay wiring
+  to *your own* detected waste (₹179/mo · ₹1,599/yr · ₹99 one-time). Razorpay wiring
   is stubbed and clearly marked **test mode** — see Phase 3 below.
 - **Privacy**: raw statements are never stored; one-page explainer at `/privacy`.
 
 ## Deploy to Vercel
 
-Vercel auto-detects Next.js (build `next build`, Node 20 via `.nvmrc` + `engines`).
+Vercel auto-detects Next.js (build `next build`, Node 22+ via `.nvmrc` + `engines`).
 
 1. Push to GitHub, then in Vercel: **Add New → Project → Import** the repo. If
    the code sits in a subfolder, set **Root Directory** to the folder containing
    `package.json`.
 2. **Set env vars** (Settings → Environment Variables). For a real deploy:
-   - `AUTH_SECRET` — a long random string.
+   - `AUTH_SECRET` — **required** for sign-in (16+ random chars; `openssl rand -base64 32`).
+   - `MSG91_AUTH_KEY` + `MSG91_TEMPLATE_ID` — **required** for sign-in codes. In
+     production the app never shows OTPs on screen.
+   - `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` / `RAZORPAY_WEBHOOK_SECRET` —
+     **required** for payments. In production there is no simulated payment.
+   - Test shortcuts (on-screen OTP, simulated payment, demo number, sandbox
+     email data) are **off in production** by default. For a private staging
+     deploy, set `ALLOW_TEST_MODE=true` and/or `NEXT_PUBLIC_ENABLE_DEMO=true`.
    - **Supabase** (`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) —
      **required for persistence.** Vercel's filesystem is read-only/ephemeral, so
      the local JSON store won't survive; with Supabase set, users, OTPs and audit
@@ -72,7 +79,7 @@ per-instance and ephemeral — fine for a quick demo, not for real users.
 ## Run it
 
 Built on **Next.js 16 (App Router, Turbopack) · React 19 · TypeScript ·
-Tailwind 3**. Requires **Node 20+**.
+Tailwind 3**. Requires **Node 22+**.
 
 ```bash
 npm install
@@ -137,7 +144,7 @@ Motion (respects `prefers-reduced-motion`). Mobile-first; looks right at 380px.
   the account, later ones just log in), premium gating, Razorpay checkout with
   server-side signature verification + a signed webhook (`/api/razorpay/webhook`)
   as the source of truth. **Runs with zero setup for testing:**
-  - **Demo number `9800000000`** is always free premium (fixed OTP `9800`) — it
+  - **Demo number `9800000000`** (dev/staging only — off in production unless `NEXT_PUBLIC_ENABLE_DEMO=true`) is free premium (fixed OTP `9800`) — it
     never hits the paywall, so you can exercise every premium feature. Every
     other number must pay.
   - No SMS provider set → **dev-OTP mode**: the code is shown on screen (test
@@ -145,7 +152,7 @@ Motion (respects `prefers-reduced-motion`). Mobile-first; looks right at 380px.
   - No Razorpay keys → a clearly-marked **simulated payment**. Set
     `RAZORPAY_KEY_ID/SECRET` (test) for the real Razorpay checkout, and
     `RAZORPAY_WEBHOOK_SECRET` for the webhook.
-  - Persistence is a local `.data/rukka.json` store (gitignored). Swap
+  - Persistence is a local `.data/ooze.json` store (gitignored). Swap
     `src/lib/server/store.ts` for Supabase in production.
 
   Server: `src/lib/server/{store,session,otp,razorpay,auth}.ts`; routes under

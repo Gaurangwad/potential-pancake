@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { normalisePhone, isDemoPhone, SESSION_COOKIE, SESSION_TTL_DAYS } from "@/lib/constants";
 import { verifyOtp } from "@/lib/server/otp";
 import { upsertUser, getUser } from "@/lib/server/store";
-import { createToken } from "@/lib/server/session";
+import { createToken, authConfigured } from "@/lib/server/session";
 import { isPremium } from "@/lib/server/auth";
 
 export const runtime = "nodejs";
@@ -20,6 +20,9 @@ export async function POST(req: NextRequest) {
   const norm = normalisePhone(phone);
   if (!norm) {
     return NextResponse.json({ error: "Enter a valid mobile number." }, { status: 400 });
+  }
+  if (!authConfigured()) {
+    return NextResponse.json({ error: "Sign-in is temporarily unavailable. Please try again later." }, { status: 503 });
   }
 
   const result = await verifyOtp(norm, String(otp ?? ""));

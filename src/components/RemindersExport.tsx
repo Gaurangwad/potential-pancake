@@ -118,7 +118,7 @@ export function RemindersExport({ audit }: { audit: AuditResult }) {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#ece9e1]/12 px-3 py-2 text-xs text-[#cfccc3] transition hover:bg-white/[0.04]"
           >
-            Google Calendar (next) <ExternalLink className="h-3 w-3 opacity-60" strokeWidth={2} />
+            Google Calendar (next renewal) <ExternalLink className="h-3 w-3 opacity-60" strokeWidth={2} />
           </a>
           <button
             onClick={toNotion}

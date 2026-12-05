@@ -94,7 +94,7 @@ export function Paywall({
         currency: d.currency,
         name: "Ooze",
         description: `Premium · ${PRICING[plan].label}`,
-        theme: { color: "#9DB380" },
+        theme: { color: "#69e6ab" },
         handler: async (resp: Record<string, string>) => {
           const vr = await fetch("/api/razorpay/verify", {
             method: "POST",
@@ -107,7 +107,7 @@ export function Paywall({
             }),
           });
           if (vr.ok) onPaid();
-          else setError("Payment verification failed.");
+          else setError((await vr.json().catch(() => ({}))).error || "Payment verification failed.");
         },
       });
       rzp.open();

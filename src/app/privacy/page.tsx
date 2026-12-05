@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { DataControls } from "@/components/auth/DataControls";
 
 export const metadata = {
-  title: "Privacy — Ooze",
+  title: "Privacy",
   description: "We never store your bank statement. Here's exactly how Ooze handles your data.",
 };
 
@@ -41,6 +41,12 @@ export default function PrivacyPage() {
         <Point icon={<EyeOff className="h-5 w-5 text-ivy" />} title="Passwords are used once">
           If your bank PDF is locked, the password unlocks the file for that one request and
           is then dropped. We never store it.
+        </Point>
+        <Point icon={<UserCheck className="h-5 w-5 text-ivy" />} title="Who else processes data">
+          A few trusted providers help run Ooze, each only for its job: our AI categoriser
+          (narration strings only), our hosting provider, an SMS provider to send your sign-in code,
+          and Razorpay to process payments. Razorpay handles card and UPI details directly — they
+          never reach us.
         </Point>
         <Point icon={<ShieldCheck className="h-5 w-5 text-ivy" />} title="We keep only your number and derived figures">
           If you sign in to track your subscriptions, we persist only your mobile number and

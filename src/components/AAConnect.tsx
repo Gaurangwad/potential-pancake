@@ -19,14 +19,14 @@ export function AAConnect() {
           <Zap className="h-5 w-5 text-ivy" strokeWidth={2} />
         </div>
         <div className="flex-1">
-          <h3 className="font-600 text-[#f0ede5]">Auto-fetch via Account Aggregator</h3>
+          <h3 className="pr-24 font-600 text-[#f0ede5] sm:pr-20">Auto-fetch via Account Aggregator</h3>
           <p className="mt-1 text-sm text-[#9a978f]">
             The fast, RBI-regulated way — no files. Discover your accounts and pull data with one
             consent. Landing soon.
           </p>
           <div className="mt-3 flex items-center gap-2 text-[11px] text-[#75736c]">
             <Landmark className="h-3.5 w-3.5" strokeWidth={2} />
-            For now, upload a statement below — it&apos;s just as accurate.
+            For now, upload a statement above — it&apos;s just as accurate.
           </div>
         </div>
       </div>

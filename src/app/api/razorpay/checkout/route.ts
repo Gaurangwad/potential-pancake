@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { currentUser, isPremium } from "@/lib/server/auth";
 import { PRICING, type PlanId } from "@/lib/constants";
 import { createOrder, razorpayConfigured, publicKeyId } from "@/lib/server/razorpay";
+import { testModeAllowed } from "@/lib/server/mode";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,8 +15,12 @@ export async function POST(req: NextRequest) {
   const { plan } = (await req.json().catch(() => ({}))) as { plan?: PlanId };
   const chosen = plan && PRICING[plan] ? PRICING[plan] : PRICING.monthly;
 
-  // No keys → mock mode so the paid flow stays testable in dev.
+  // No keys → mock mode so the paid flow stays testable in dev. Never in
+  // production: that would hand out premium for free.
   if (!razorpayConfigured()) {
+    if (!testModeAllowed()) {
+      return NextResponse.json({ error: "Payments are temporarily unavailable. Please try again later." }, { status: 503 });
+    }
     return NextResponse.json({
       mock: true,
       plan: chosen.id,
@@ -25,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const order = await createOrder(chosen.amount, user.phone);
+    const order = await createOrder(chosen.amount, user.phone, chosen.id);
     return NextResponse.json({
       mock: false,
       keyId: publicKeyId(),

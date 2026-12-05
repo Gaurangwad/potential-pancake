@@ -34,9 +34,10 @@ export function OozeLanding() {
       { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
     );
     const vh = window.innerHeight || 800;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.top < vh * 0.92) reveal(el);
+      if (reduceMotion || r.top < vh * 0.92) reveal(el);
       else io.observe(el);
     });
 
@@ -48,6 +49,7 @@ export function OozeLanding() {
     const hero = root.querySelector<HTMLElement>("[data-hero]");
     let raf = 0;
     function update() {
+      if (reduceMotion) return;
       const y = window.scrollY || window.pageYOffset || 0;
       layers.forEach((l) => {
         l.el.style.transform = `translate3d(0,${y * l.s}px,0)`;
@@ -66,7 +68,7 @@ export function OozeLanding() {
 
     // --- particles ---
     const host = root.querySelector<HTMLElement>("[data-particles]");
-    if (host && host.childElementCount === 0) {
+    if (host && host.childElementCount === 0 && !reduceMotion) {
       for (let i = 0; i < 28; i++) {
         const d = document.createElement("div");
         d.className = "particle";
@@ -129,9 +131,9 @@ export function OozeLanding() {
                   Find the money <span className="text-gradient">oozing out</span> of your accounts.
                 </h1>
                 <p className="hero__lede" data-reveal data-delay="0.24">
-                  Connect through India&apos;s Account Aggregator — or just drop a statement. In
-                  seconds, see your true monthly subscription burn, the slice you&apos;ve forgotten,
-                  and what&apos;s quietly draining away.
+                  Drop a bank or credit-card statement. In seconds, see your true monthly
+                  subscription burn, the slice you&apos;ve forgotten, and what&apos;s quietly
+                  draining away.
                 </p>
                 <div className="hero__actions" id="audit" data-reveal data-delay="0.34">
                   <Link href="/audit" className="btn btn--primary">Run my audit — free</Link>
@@ -139,13 +141,13 @@ export function OozeLanding() {
                 </div>
                 <div className="hero__note" data-reveal data-delay="0.42">
                   <span className="dot" />
-                  No signup to see your number · processed in-session
+                  No signup · statements never stored
                 </div>
               </div>
 
               <div className="hero__visual" data-reveal data-delay="0.2">
                 <div className="hero__amount">
-                  <div className="hero__amount-label">AVG MONTHLY BURN FOUND</div>
+                  <div className="hero__amount-label">EXAMPLE AUDIT · MONTHLY BURN</div>
                   <div className="hero__amount-value">₹4,237</div>
                 </div>
                 <div className="statement-card">
@@ -194,16 +196,16 @@ export function OozeLanding() {
               </h2>
               <div className="stat-grid">
                 <div data-reveal data-delay="0.0">
-                  <div className="stat-grid__value">₹4,237</div>
-                  <div className="stat-grid__desc">Average monthly burn we surface per audit.</div>
+                  <div className="stat-grid__value">₹149</div>
+                  <div className="stat-grid__desc">A typical small auto-debit — easy to miss, ₹1,788 a year.</div>
                 </div>
                 <div data-reveal data-delay="0.1">
-                  <div className="stat-grid__value">₹890</div>
-                  <div className="stat-grid__desc">Of that, forgotten — paying for things you no longer use.</div>
+                  <div className="stat-grid__value">6</div>
+                  <div className="stat-grid__desc">Kinds of leak flagged automatically — forgotten, duplicate, price creep, converted trials and more.</div>
                 </div>
                 <div data-reveal data-delay="0.2">
-                  <div className="stat-grid__value">~9</div>
-                  <div className="stat-grid__desc">Recurring charges the average person can&apos;t recall signing up for.</div>
+                  <div className="stat-grid__value">19</div>
+                  <div className="stat-grid__desc">Indian bank and credit-card statement formats read out of the box — plus any CSV.</div>
                 </div>
               </div>
             </div>
@@ -219,8 +221,8 @@ export function OozeLanding() {
               <div className="step-grid">
                 <div className="step-card" data-reveal data-delay="0.0">
                   <div className="step-card__num">01</div>
-                  <h3 className="step-card__title">Connect or drop</h3>
-                  <p className="step-card__desc">Link your accounts via the Account Aggregator, or upload a bank or card statement. Nothing leaves your session.</p>
+                  <h3 className="step-card__title">Drop a statement</h3>
+                  <p className="step-card__desc">Upload a bank or card statement — PDF (even password-protected) or CSV. It&apos;s read in memory and never stored.</p>
                 </div>
                 <div className="step-card" data-reveal data-delay="0.1">
                   <div className="step-card__num">02</div>
@@ -264,10 +266,11 @@ export function OozeLanding() {
           <section className="privacy section" id="privacy">
             <div className="privacy__card" data-reveal>
               <div className="eyebrow">005 / YOUR DATA</div>
-              <h2 className="section__heading privacy__heading">Your statements never touch our servers.</h2>
+              <h2 className="section__heading privacy__heading">Your statements are never stored.</h2>
               <p className="privacy__desc">
-                Everything runs in your browser, in your session. We don&apos;t store statements, we
-                don&apos;t sell data, and you don&apos;t need an account just to see your number.
+                Your statement is read in memory for your audit and discarded the moment it&apos;s done
+                — never saved to a database, disk or log. We don&apos;t sell data, and you don&apos;t
+                need an account just to see your number.
               </p>
               <div className="pill-row">
                 <span className="pill">PROCESSED IN-SESSION</span>
@@ -283,7 +286,7 @@ export function OozeLanding() {
               <h2 className="cta__heading">Find your <span className="text-gradient">leak</span>.</h2>
               <p className="cta__desc">It&apos;s free to see your number. Most people are surprised by how much was quietly oozing out.</p>
               <Link href="/audit" className="btn btn--primary">Run my audit — free</Link>
-              <div className="cta__note">PROCESSED IN-SESSION · NEVER STORED</div>
+              <div className="cta__note">NO SIGNUP · STATEMENTS NEVER STORED</div>
             </div>
           </section>
         </main>
@@ -295,13 +298,12 @@ export function OozeLanding() {
           </div>
           <div className="footer__links">
             <Link href="/privacy">Privacy</Link>
-            <a href="#">Terms</a>
             <span>EST. 2026 · INDIA</span>
             <span>V1.0.0</span>
             <a
               href="https://www.linkedin.com/company/ooze-money/"
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               aria-label="Ooze on LinkedIn"
               className="footer__social"
             >

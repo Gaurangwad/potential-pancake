@@ -5,19 +5,23 @@ import { SESSION_TTL_DAYS } from "../constants";
 // Format: base64url(JSON payload) + "." + base64url(HMAC-SHA256). The payload
 // is signed, not encrypted — it only carries the phone + expiry, no secrets.
 
-let warnedNoSecret = false;
+import { testModeAllowed } from "./mode";
+
+export class AuthNotConfiguredError extends Error {}
+
+export function authConfigured(): boolean {
+  const s = process.env.AUTH_SECRET;
+  return (!!s && s.length >= 16) || testModeAllowed();
+}
 
 function secret(): string {
   const s = process.env.AUTH_SECRET;
   if (s && s.length >= 16) return s;
-  if (process.env.NODE_ENV === "production" && !warnedNoSecret) {
-    warnedNoSecret = true;
-    console.warn(
-      "[ooze] AUTH_SECRET is not set (or too short) in production — using an INSECURE dev fallback. " +
-        "Set AUTH_SECRET to a long random string in your environment.",
-    );
+  // A public fallback secret would let anyone forge a session for any phone,
+  // so it is only ever used in local/test mode.
+  if (!testModeAllowed()) {
+    throw new AuthNotConfiguredError("AUTH_SECRET must be set (16+ chars) in production.");
   }
-  // Dev fallback so the app runs without setup. NOT for production.
   return "ooze-dev-insecure-secret-change-me";
 }
 
@@ -46,7 +50,12 @@ export function createToken(phone: string): string {
 export function verifyToken(token?: string | null): SessionPayload | null {
   if (!token || !token.includes(".")) return null;
   const [body, sig] = token.split(".");
-  const expected = hmac(body);
+  let expected: string;
+  try {
+    expected = hmac(body);
+  } catch {
+    return null; // auth not configured → nobody is signed in
+  }
   // Timing-safe comparison.
   const a = Buffer.from(sig);
   const b = Buffer.from(expected);

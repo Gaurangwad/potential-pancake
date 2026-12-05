@@ -162,8 +162,16 @@ function buildItem(c: Cluster, windowDays: number): RecurringItem {
     flags.push("annual-arbitrage");
   }
 
-  const nextRenewalOn =
-    cadence !== "irregular" ? addDays(last.date, cadenceGapDays(cadence)) : undefined;
+  // Project the next renewal forward from the last charge until it lands on
+  // or after today, so older statements still show real upcoming dates
+  // instead of renewals that have already passed.
+  let nextRenewalOn: string | undefined;
+  if (cadence !== "irregular") {
+    const gap = cadenceGapDays(cadence);
+    const today = new Date().toISOString().slice(0, 10);
+    nextRenewalOn = addDays(last.date, gap);
+    for (let i = 0; i < 60 && nextRenewalOn < today; i++) nextRenewalOn = addDays(nextRenewalOn, gap);
+  }
 
   // Foreign-currency charge: carry the original currency/amount for display.
   const fx = [...txns].reverse().find((t) => t.fx)?.fx;

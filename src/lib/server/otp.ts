@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { DEMO_OTP, isDemoPhone } from "../constants";
 import { saveOtp, readOtp, clearOtp, bumpOtpAttempts } from "./store";
+import { testModeAllowed } from "./mode";
 
 // OTP generation + delivery. Delivery is pluggable:
 //  - If an SMS provider is configured (e.g. MSG91_AUTH_KEY), send a real SMS.
@@ -10,6 +11,13 @@ import { saveOtp, readOtp, clearOtp, bumpOtpAttempts } from "./store";
 
 const OTP_TTL_MS = 5 * 60_000; // 5 minutes
 const MAX_ATTEMPTS = 5;
+const RESEND_COOLDOWN_MS = 30_000;
+
+export class OtpError extends Error {
+  constructor(public code: "cooldown" | "unavailable", message: string, public retryAfterS?: number) {
+    super(message);
+  }
+}
 
 function genCode(): string {
   return String(crypto.randomInt(0, 1_000_000)).padStart(6, "0");
@@ -28,6 +36,24 @@ export interface RequestResult {
 
 export async function requestOtp(phone: string): Promise<RequestResult> {
   const demo = isDemoPhone(phone);
+
+  // Without an SMS provider the code would have to be shown on screen, which
+  // in production means anyone could sign in as any number.
+  if (!demo && !smsConfigured() && !testModeAllowed()) {
+    throw new OtpError("unavailable", "Sign-in is temporarily unavailable. Please try again later.");
+  }
+
+  // Throttle resends per number (limits SMS cost and abuse).
+  const existing = await readOtp(phone);
+  if (existing && !demo) {
+    const issuedAt = existing.expiresAt - OTP_TTL_MS;
+    const wait = issuedAt + RESEND_COOLDOWN_MS - Date.now();
+    if (wait > 0) {
+      const s = Math.ceil(wait / 1000);
+      throw new OtpError("cooldown", `Please wait ${s}s before requesting another code.`, s);
+    }
+  }
+
   const code = demo ? DEMO_OTP : genCode();
   await saveOtp(phone, code, OTP_TTL_MS);
 

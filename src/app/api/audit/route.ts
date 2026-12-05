@@ -15,7 +15,10 @@ export const dynamic = "force-dynamic";
 // Privacy: nothing here is persisted. The buffer lives only for this request.
 export const fetchCache = "force-no-store";
 
-const MAX_BYTES = 12 * 1024 * 1024; // 12 MB
+// Vercel caps serverless request bodies at 4.5 MB, so keep the whole upload
+// comfortably under that and say so clearly instead of failing with a 413.
+const MAX_TOTAL_BYTES = 4 * 1024 * 1024; // 4 MB across all files
+const MAX_FILES = 6;
 
 export async function POST(req: NextRequest) {
   try {
@@ -44,15 +47,18 @@ export async function POST(req: NextRequest) {
       if (files.length === 0) {
         return bad("Please choose at least one statement to audit.", 400);
       }
+      if (files.length > MAX_FILES) {
+        return bad(`Upload up to ${MAX_FILES} statements at a time.`, 400);
+      }
+      if (files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_BYTES) {
+        return bad("Those files add up to more than 4 MB. Upload fewer statements at once, or use a CSV export.", 413);
+      }
       const password = (form.get("password") as string) || undefined;
       const banks = new Set<string>();
       let parsedGeneric = false;
       txns = [];
 
       for (const file of files) {
-        if (file.size > MAX_BYTES) {
-          return bad(`"${file.name}" is larger than 12 MB. Upload statements one window at a time.`, 400);
-        }
         const buf = new Uint8Array(await file.arrayBuffer());
         if (file.name.toLowerCase().endsWith(".csv")) {
           txns.push(...parseCsv(new TextDecoder().decode(buf)));

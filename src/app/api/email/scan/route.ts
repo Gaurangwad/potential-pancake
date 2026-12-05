@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/server/auth";
+import { testModeAllowed } from "@/lib/server/mode";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,12 @@ function iso(daysFromNow: number): string {
 export async function POST() {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+
+  // Synthetic dues would look like the user's real loans, so never show them in
+  // production — say the feature is coming instead.
+  if (!gmailConfigured() && !testModeAllowed()) {
+    return NextResponse.json({ unavailable: true, error: "Email scanning is coming soon." }, { status: 503 });
+  }
 
   if (gmailConfigured()) {
     // Production path would go here (OAuth + Gmail API). Until a refresh token

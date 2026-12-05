@@ -17,9 +17,15 @@ interface Recur {
   months: number[]; // which months (1..) of the window
 }
 
-// 4-month window ending "now-ish" (months 3..6 of 2026 for the demo).
-const Y = 2026;
-const WINDOW = [3, 4, 5, 6];
+// 4-month window ending with last month, so the demo's renewal and
+// due dates always look current.
+function windowMonths(): { y: number; m: number }[] {
+  const now = new Date();
+  return [4, 3, 2, 1].map((back) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    return { y: d.getFullYear(), m: d.getMonth() + 1 };
+  });
+}
 
 const RECURRING: Recur[] = [
   { narration: "UPI/NETFLIX.COM/MANDATE/AUTOPAY/HDFC", amount: [499, 499, 649, 649], day: 4, months: [0, 1, 2, 3] },
@@ -48,24 +54,26 @@ const RECURRING: Recur[] = [
 ];
 
 // Some non-recurring noise so the parser/cluster logic has to do real work.
-const NOISE: Transaction[] = [
-  { date: iso(Y, 4, 14), narration: "UPI/ZOMATO ORDER/P2M", amount: 437, type: "debit" },
-  { date: iso(Y, 5, 3), narration: "UPI/AMAZON SHOPPING/P2M", amount: 1289, type: "debit" },
-  { date: iso(Y, 3, 28), narration: "ATM CASH WITHDRAWAL", amount: 4000, type: "debit" },
-  { date: iso(Y, 4, 1), narration: "SALARY CREDIT ACME PVT LTD", amount: 92000, type: "credit" },
-  { date: iso(Y, 5, 1), narration: "SALARY CREDIT ACME PVT LTD", amount: 92000, type: "credit" },
+// (month index into the window, day)
+const NOISE: { at: [number, number]; narration: string; amount: number; type: "debit" | "credit" }[] = [
+  { at: [1, 14], narration: "UPI/ZOMATO ORDER/P2M", amount: 437, type: "debit" },
+  { at: [2, 3], narration: "UPI/AMAZON SHOPPING/P2M", amount: 1289, type: "debit" },
+  { at: [0, 28], narration: "ATM CASH WITHDRAWAL", amount: 4000, type: "debit" },
+  { at: [1, 1], narration: "SALARY CREDIT ACME PVT LTD", amount: 92000, type: "credit" },
+  { at: [2, 1], narration: "SALARY CREDIT ACME PVT LTD", amount: 92000, type: "credit" },
 ];
 
 export function sampleTransactions(): Transaction[] {
+  const WINDOW = windowMonths();
   const txns: Transaction[] = [];
   for (const r of RECURRING) {
     r.months.forEach((mIdx, occurrence) => {
-      const month = WINDOW[mIdx];
+      const { y, m } = WINDOW[mIdx];
       const amount = Array.isArray(r.amount)
         ? r.amount[mIdx] ?? r.amount[r.amount.length - 1]
         : r.amount;
       txns.push({
-        date: iso(Y, month, r.day),
+        date: iso(y, m, r.day),
         narration: r.narration,
         amount,
         type: "debit",
@@ -73,6 +81,9 @@ export function sampleTransactions(): Transaction[] {
       void occurrence;
     });
   }
-  txns.push(...NOISE);
+  for (const n of NOISE) {
+    const { y, m } = WINDOW[n.at[0]];
+    txns.push({ date: iso(y, m, n.at[1]), narration: n.narration, amount: n.amount, type: n.type });
+  }
   return txns.sort((a, b) => a.date.localeCompare(b.date));
 }

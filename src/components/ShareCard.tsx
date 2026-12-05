@@ -63,7 +63,7 @@ export function ShareCard({
     ctx.fillStyle = "#ece9e1";
     ctx.font = "400 40px Georgia, serif";
     ctx.fillText("and I can save", 80, 760);
-    ctx.fillStyle = "#9DB380";
+    ctx.fillStyle = "#69e6ab";
     ctx.font = "700 120px Georgia, serif";
     ctx.fillText(`₹${inrGroup(annualSavings)}`, 80, 880);
     ctx.fillStyle = "#b4b0a6";

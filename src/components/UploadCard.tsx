@@ -87,7 +87,7 @@ export function UploadCard({
           <p className="font-600 text-[#ece9e1]">
             {files.length ? "Add another, or tap Reveal" : "Drop your statements here"}
           </p>
-          <p className="text-xs text-[#8a877f]">PDF or CSV · multiple allowed · max 12 MB each</p>
+          <p className="text-xs text-[#8a877f]">PDF or CSV · up to 6 files · 4 MB total</p>
         </div>
       </label>
 
